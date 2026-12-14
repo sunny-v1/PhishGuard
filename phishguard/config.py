@@ -33,7 +33,7 @@ URLSCAN_SUBMIT = "https://urlscan.io/api/v1/scan/"
 URLSCAN_RESULT = "https://urlscan.io/api/v1/result/{uuid}/"
 URLSCAN_SCREENSHOT = "https://urlscan.io/screenshots/{uuid}.png"
 URLSCAN_DOM = "https://urlscan.io/dom/{uuid}/"
-URLSCAN_MAX_WAIT_S = 60
+URLSCAN_MAX_WAIT_S = 180
 HTTP_TIMEOUT_S = 15
 
 # Known brands: official domains, keywords to look for, and signature colours.

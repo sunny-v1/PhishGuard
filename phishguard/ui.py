@@ -71,7 +71,7 @@ def main() -> None:
 
                 scan, fallback = None, None
                 if urlscan_key:
-                    with st.spinner("Safely scanning URL in remote sandbox... (10-20 s)"):
+                    with st.spinner("Safely scanning URL in remote sandbox... (may take up to 3 min)"):
                         try:
                             scan = urlscan_scan(url, urlscan_key)
                         except ScanUnavailable as exc:

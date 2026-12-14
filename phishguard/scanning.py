@@ -117,11 +117,13 @@ def urlscan_scan(url: str, api_key: str) -> dict:
         raise ScanUnavailable(f"urlscan.io refused the scan: {reason or resp.status_code}.")
 
     uuid = resp.json()["uuid"]
-    time.sleep(10)  # scans usually take 10-20 s; no point polling sooner
+    report_url = f"https://urlscan.io/result/{uuid}/"
+    deadline = time.monotonic() + URLSCAN_MAX_WAIT_S
+    time.sleep(min(10, max(0, deadline - time.monotonic())))
 
     # Poll the result endpoint: 404 means "still running".
-    result, deadline = None, time.time() + URLSCAN_MAX_WAIT_S
-    while time.time() < deadline:
+    result = None
+    while time.monotonic() < deadline:
         try:
             r = requests.get(URLSCAN_RESULT.format(uuid=uuid), timeout=HTTP_TIMEOUT_S)
         except requests.RequestException:
@@ -133,7 +135,11 @@ def urlscan_scan(url: str, api_key: str) -> dict:
             raise ScanUnavailable("urlscan.io could not load the page (site offline?).")
         time.sleep(3)
     if result is None:
-        raise ScanUnavailable("urlscan.io scan timed out.")
+        wait_minutes = URLSCAN_MAX_WAIT_S // 60
+        raise ScanUnavailable(
+            f"urlscan.io scan timed out after {wait_minutes} minutes. "
+            f"[Check the report]({report_url})."
+        )
 
     # Screenshot (may lag the result by a second or two).
     image = None
@@ -165,7 +171,7 @@ def urlscan_scan(url: str, api_key: str) -> dict:
         "title": page.get("title") or extractor.title,
         "text": " ".join(extractor.parts)[:5000],
         "malicious": bool(verdict.get("malicious")),
-        "report_url": f"https://urlscan.io/result/{uuid}/",
+        "report_url": report_url,
         "final_url": page.get("url", ""),
     }
 
