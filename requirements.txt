@@ -1,0 +1,10 @@
+streamlit>=1.36
+altair>=5
+numpy
+pandas
+scikit-learn
+torch
+torchvision
+transformers>=4.40
+requests
+Pillow

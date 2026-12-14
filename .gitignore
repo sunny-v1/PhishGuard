@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local secrets and settings
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Local datasets and generated artifacts
+data/urls.csv
+data/phishtank.csv
+data/tranco*.zip
+brand_refs/
+
+# Local tooling
+.agents/
+.claude/
+.pytest_cache/
+.coverage
